@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OnMove Exporter</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #1a1a2e;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --success: #059669;
+      --error: #dc2626;
+      --border: #e5e7eb;
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 2rem;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+
+    /* Buttons */
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 0.5rem 1rem;
+      transition: background 0.15s;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #d1d5db;
+    }
+
+    .btn-small {
+      padding: 0.25rem 0.6rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-export {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-export:hover:not(:disabled) {
+      background: #047857;
+    }
+
+    .btn-dl {
+      background: var(--accent);
+      color: white;
+    }
+
+    .connect-bar {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    /* Device info */
+
+    .info-row {
+      display: flex;
+      padding: 0.3rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .info-row:last-child { border-bottom: none; }
+
+    .info-label {
+      font-weight: 500;
+      width: 120px;
+      flex-shrink: 0;
+      color: var(--muted);
+    }
+
+    /* Sessions table */
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.5rem 0.6rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-weight: 600;
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    .point-count {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .table-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 0.5rem;
+    }
+
+    /* Status */
+
+    .status {
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+      min-height: 1.4em;
+    }
+
+    .status.error { color: var(--error); }
+    .status.success { color: var(--success); }
+
+    /* Compat line */
+
+    .compat {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>OnMove Exporter</h1>
+      <p>Permet d'exporter les données d'une montre Géonaute <a href="https://support.decathlon.fr/onmove-700" target="_blank">OnMove 700</a></p>
+      <p class="compat">Nécessite <strong>Chrome</strong> ou <strong>Edge</strong> 89+ sur ordinateur.<br>
+         Aucune donnée ne quitte votre ordinateur — tout se passe localement dans votre navigateur.</p>
+    </header>
+
+    <div class="card">
+      <div class="connect-bar">
+        <button id="btn-connect" class="btn-primary">Connecter la montre</button>
+        <button id="btn-disconnect" class="btn-secondary" hidden>Déconnecter</button>
+      </div>
+    </div>
+
+    <section id="device-section" class="card" hidden>
+      <h2>Appareil</h2>
+      <div id="device-info"></div>
+    </section>
+
+    <section id="sessions-section" class="card" hidden>
+      <div class="table-actions">
+        <button id="btn-download-all" class="btn-small btn-dl">Tout exporter en GPX</button>
+      </div>
+      <h2>Sessions</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Durée</th>
+            <th>Distance</th>
+            <th>Points</th>
+            <th>Tours</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="sessions-body"></tbody>
+      </table>
+    </section>
+
+    <div id="status" class="status"></div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
